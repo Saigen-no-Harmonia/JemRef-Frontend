@@ -5,11 +5,10 @@ import {
   getRedirectResult,
   getAdditionalUserInfo,
   onIdTokenChanged,
-  deleteUser,
   signOut,
 } from 'firebase/auth'
 import { firebaseAuth } from '@/lib/firebase/client'
-import { loginAction, logoutAction, registerAction, withdrawAction } from '@/features/auth/actions'
+import { loginAction, registerAction, withdrawAction } from '@/features/auth/actions'
 import {
   PendingAuthKind,
   clearPendingAuth,
@@ -106,18 +105,8 @@ export function RedirectResultHandler() {
             toast.error('退会に失敗しました。もう一度お試しください')
             return
           }
-          try {
-            await deleteUser(redirectResult.user)
-          } catch (error) {
-            finishProcessing()
-            await logoutAction()
-            await signOut(firebaseAuth).catch(() => {})
-            console.error('deleteUser failed', error)
-            navigated = true
-            router.push('/')
-            toast.error('退会に失敗しました。サポートまでご連絡ください')
-            return
-          }
+          // Firebase ユーザは Backend が Admin SDK で削除済み。クライアント SDK の状態だけクリアする
+          await signOut(firebaseAuth).catch(() => {})
           finishProcessing()
           navigated = true
           router.push('/')

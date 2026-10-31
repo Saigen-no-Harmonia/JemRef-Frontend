@@ -1,0 +1,16 @@
+import { z } from 'zod'
+import type { StatusResponse } from '@/types/common'
+
+// MARK: - スキーマ
+export const StatusResponseSchema = z
+  .object({
+    status: z.string().optional(),
+  })
+  .transform((raw): StatusResponse => ({
+    status: raw.status,
+  }))
+
+export const ErrorResponseSchema = z.object({
+  code: z.string().optional(),
+  message: z.string().optional(),
+})

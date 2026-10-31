@@ -112,7 +112,8 @@ Google ログインは upsert 型のため、`/login` `/register` ルートは�
 │   │   └── client.ts           # initializeApp(firebaseConfig)（client SDK のみ）
 │   ├── api/
 │   │   ├── client.ts           # fetch wrapper（cookies() から idToken を読み Bearer 付与）
-│   │   ├── auth.ts
+│   │   ├── mocks/              # API 疎通前のモック（API_MOCK=true で requestAPI が使う）
+│   │   ├── users.ts
 │   │   └── records.ts
 │   ├── auth/
 │   │   └── session.ts          # cookies() から idToken を取得するヘルパ

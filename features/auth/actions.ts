@@ -1,6 +1,7 @@
 'use server'
 import { setIDTokenCookie, clearIDTokenCookie } from '@/lib/auth/session'
-import { registerAPI, loginAPI, withdrawAPI } from '@/lib/api/auth'
+import { getPolicy } from '@/lib/api/policies'
+import { createUser, deleteUser, loginUser } from '@/lib/api/users'
 
 export type RegisterFailure = { ok: false, reason: 'registration_failed' }
 export type LoginFailure = { ok: false, reason: 'login_failed' }
@@ -9,7 +10,7 @@ export type WithdrawFailure = { ok: false, reason: 'withdraw_failed' }
 export async function loginAction(IDToken: string): Promise<{ ok: true } | LoginFailure> {
   await setIDTokenCookie(IDToken)
   try {
-    await loginAPI()
+    await loginUser()
   } catch (error) {
     console.error('loginAction error', error)
     await clearIDTokenCookie()
@@ -21,7 +22,16 @@ export async function loginAction(IDToken: string): Promise<{ ok: true } | Login
 export async function registerAction(IDToken: string): Promise<{ ok: true } | RegisterFailure> {
   await setIDTokenCookie(IDToken)
   try {
-    await registerAPI()
+    // TODO: 規約同意画面ができたら、ユーザが同意したバージョンを引数で受け取る。
+    // それまでは最新バージョンに同意したものとして登録する。
+    const [terms, privacyPolicy] = await Promise.all([
+      getPolicy('terms'),
+      getPolicy('privacy_policy'),
+    ])
+    await createUser({
+      termsAgreedVersion: terms.latestVersion,
+      privacyPolicyAgreedVersion: privacyPolicy.latestVersion,
+    })
   } catch (error) {
     console.error('registerAction error', error)
     await clearIDTokenCookie()
@@ -36,7 +46,7 @@ export async function logoutAction() {
 
 export async function withdrawAction(): Promise<{ ok: true } | WithdrawFailure> {
   try {
-    await withdrawAPI()
+    await deleteUser()
   } catch (error) {
     console.error('withdrawAction error', error)
     return { ok: false, reason: 'withdraw_failed' }
