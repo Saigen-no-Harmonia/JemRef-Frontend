@@ -1,18 +1,13 @@
 import type { ContributorInfo, ContributorRole, RecordListItem } from '@/types/records'
 
 // 日本の人文系で一般的な出典表記に整形する。
-// - 著書: 著者『書名——副題』出版社、2022年。
-// - 論文: 著者「論文名——副題」『誌名』巻号、2022年、15-46頁。
-// - 章:   著者「章題——副題」編者編『書名——副題』巻、出版社、2022年、15-46頁。
+// - 著書:              著者『書名——副題』出版社、2022年。
+// - 雑誌論文 / 記事:   著者「論文名——副題」『誌名』巻号、2022年、15-46頁。
+// - 編著書論文 / 記事: 著者「章題——副題」編者編『書名——副題』巻、出版社、2022年、15-46頁。
 // 表示側で強弱を付けられるよう、著者・題名・出典情報の 3 つに分けて返す。
 
 // MARK: - 型
-/**
- * 出典表記を部分ごとに分けたもの。順に連結すると 1 文の出典表記になる。
- * @property authors - 著者等 例: 木村元
- * @property title - 括弧付きの題名 例: 『境界線の学校史——戦後日本の…』
- * @property source - 題名より後ろ 例: 東京大学出版会、2022年。
- */
+// 順に連結すると 1 文の出典表記になる 例: 木村元 / 『境界線の学校史』 / 東京大学出版会、2022年。
 export type Citation = {
   authors?: string
   title: string
@@ -27,11 +22,6 @@ const ROLE_SUFFIXES: Record<ContributorRole, string> = {
   compiler_author: '編著',
 }
 
-/**
- * 書誌情報一覧の 1 件を出典表記にする。
- * @param record - 書誌情報
- * @returns 著者・題名・出典情報に分けた出典表記
- */
 export function formatCitation(record: RecordListItem): Citation {
   const authors = formatContributors(record.contributors)
   const title = joinTitle(record.mainTitle, record.subTitle)
@@ -58,11 +48,6 @@ export function formatCitation(record: RecordListItem): Citation {
   }
 }
 
-/**
- * 出版年月日から年だけを取り出す。
- * @param record - 書誌情報
- * @returns 出版年 例: 2022
- */
 export function getPublicationYear(record: RecordListItem): string | undefined {
   return record.publicationDate?.slice(0, 4) || undefined
 }
