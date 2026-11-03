@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ContributorInfo, MemoInfo, RecordDetail, UrlInfo } from '@/types/records'
 import { CONTRIBUTOR_ROLE_LABELS, READ_STATUS_LABELS, RECORD_TYPE_LABELS } from '../labels'
+import { DeleteRecordButton } from './DeleteRecordButton'
 
 type Props = {
   record: RecordDetail
@@ -37,9 +38,20 @@ export function RecordDetailView({ record }: Props) {
 
   return (
     <article>
-      <Link href="/records" className="text-sm text-slate-500 transition-colors hover:text-slate-900">
-        ← 一覧に戻る
-      </Link>
+      <div className="flex items-center justify-between gap-4">
+        <Link href="/records" className="text-sm text-slate-500 transition-colors hover:text-slate-900">
+          ← 一覧に戻る
+        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/records/${encodeURIComponent(record.recordID)}/edit`}
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+          >
+            編集
+          </Link>
+          <DeleteRecordButton recordID={record.recordID} title={record.mainTitle} />
+        </div>
+      </div>
 
       <header className="mt-6">
         <div className="flex items-center gap-2">

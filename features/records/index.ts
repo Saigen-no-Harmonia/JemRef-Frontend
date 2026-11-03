@@ -1,3 +1,4 @@
 export { RecordList } from './components/RecordList'
 export { RecordDetailView } from './components/RecordDetailView'
-export { RecordForm } from './components/RecordForm'
+export { CreateRecordForm } from './components/CreateRecordForm'
+export { EditRecordForm } from './components/EditRecordForm'

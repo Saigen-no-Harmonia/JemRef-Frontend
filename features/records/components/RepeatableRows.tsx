@@ -5,11 +5,12 @@ type Props = {
   rowLabel: string
   initialCount?: number
   error?: string
-  renderRow: (index: number) => ReactNode
+  renderRow: (rowKey: number, index: number) => ReactNode
 }
 
 // 行の追加・削除ができる入力欄の並び。
 // key を index にすると途中の行を消したときに入力値がずれるので、行ごとに採番した key を持つ。
+// 初期の行の key は 0〜initialCount-1、追加した行はそれ以降なので、初期値は rowKey で引く（index だと行を消した後にずれる）。
 export function RepeatableRows({ rowLabel, initialCount = 0, error, renderRow }: Props) {
   const nextKeyRef = useRef(initialCount)
   const [rowKeys, setRowKeys] = useState(() => Array.from({ length: initialCount }, (_, index) => index))
@@ -27,7 +28,7 @@ export function RepeatableRows({ rowLabel, initialCount = 0, error, renderRow }:
     <div className="space-y-3">
       {rowKeys.map((key, index) => (
         <div key={key} className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">{renderRow(index)}</div>
+          <div className="min-w-0 flex-1">{renderRow(key, index)}</div>
           <button
             type="button"
             onClick={() => removeRow(key)}
