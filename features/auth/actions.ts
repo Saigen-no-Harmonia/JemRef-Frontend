@@ -2,11 +2,13 @@
 import { unstable_rethrow } from 'next/navigation'
 import { setIDTokenCookie, clearIDTokenCookie } from '@/lib/auth/session'
 import { getPolicy } from '@/lib/api/policies'
-import { createUser, deleteUser, loginUser } from '@/lib/api/users'
+import { createUser, deleteUser, loginUser, updateUserAgreements } from '@/lib/api/users'
+import type { AgreementPolicyInput } from '@/types/users'
 
 export type RegisterFailure = { ok: false, reason: 'registration_failed' }
 export type LoginFailure = { ok: false, reason: 'login_failed' }
 export type WithdrawFailure = { ok: false, reason: 'withdraw_failed' }
+export type AgreementFailure = { ok: false, reason: 'agreement_failed' }
 
 export async function loginAction(IDToken: string): Promise<{ ok: true } | LoginFailure> {
   await setIDTokenCookie(IDToken)
@@ -21,11 +23,20 @@ export async function loginAction(IDToken: string): Promise<{ ok: true } | Login
   return { ok: true }
 }
 
+export async function agreeToPoliciesAction(policies: AgreementPolicyInput[]): Promise<{ ok: true } | AgreementFailure> {
+  try {
+    await updateUserAgreements({ policies })
+  } catch (error) {
+    unstable_rethrow(error)
+    console.error('agreeToPoliciesAction error', error)
+    return { ok: false, reason: 'agreement_failed' }
+  }
+  return { ok: true }
+}
+
 export async function registerAction(IDToken: string): Promise<{ ok: true } | RegisterFailure> {
   await setIDTokenCookie(IDToken)
   try {
-    // TODO: 規約同意画面ができたら、ユーザが同意したバージョンを引数で受け取る。
-    // それまでは最新バージョンに同意したものとして登録する。
     const [terms, privacyPolicy] = await Promise.all([
       getPolicy('terms'),
       getPolicy('privacy_policy'),

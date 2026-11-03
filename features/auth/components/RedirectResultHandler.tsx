@@ -47,7 +47,6 @@ export function RedirectResultHandler() {
     clearPendingAuth()
   }, [])
 
-  // ナビゲーション完了（pathname 変化）を検知してオーバーレイをクリア
   useEffect(() => {
     if (initialPathnameRef.current === null) {
       initialPathnameRef.current = pathname
@@ -63,7 +62,6 @@ export function RedirectResultHandler() {
     const run = async () => {
       const intent = getPendingAuthSnapshot()
 
-      // intent があるなら、getRedirectResult を待つ前にオーバーレイを出す
       if (intent) {
         flushSync(() => setProcessingKind(intent))
       }
@@ -89,12 +87,10 @@ export function RedirectResultHandler() {
         return
       }
 
-      // intent が null でリダイレクト結果だけある場合のフォールバック
       if (!intent) {
         flushSync(() => setProcessingKind(PendingAuthKind.Login))
       }
 
-      // navigated になったら、オーバーレイのクリアは pathname 変化検知に任せる
       let navigated = false
       try {
         if (intent === PendingAuthKind.Withdraw) {
@@ -105,7 +101,6 @@ export function RedirectResultHandler() {
             toast.error('退会に失敗しました。もう一度お試しください')
             return
           }
-          // Firebase ユーザは Backend が Admin SDK で削除済み。クライアント SDK の状態だけクリアする
           await signOut(firebaseAuth).catch(() => {})
           finishProcessing()
           navigated = true

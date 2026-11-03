@@ -8,18 +8,20 @@ type UserWire = z.input<typeof UserSchema>
 type UserAgreementWire = z.input<typeof UserAgreementSchema>
 
 // MARK: - データ
-/** モックのログインユーザの公開用ユーザID（26文字固定ULID） */
 export const MOCK_USER_ID = '001JSUFP94SNN0000000000000'
 
 const mockUser: UserWire = { user_id: MOCK_USER_ID }
 
+let hasMockReagreed = false
+
 function buildAgreements(): UserAgreementWire[] {
+  const requiresReagreement = process.env.API_MOCK_REAGREEMENT === 'true' && !hasMockReagreed
   return mockPolicies.map((policy) => ({
     policy_type: policy.policy_type,
     label: policy.label,
-    agreed_version: policy.latest_version,
+    agreed_version: requiresReagreement ? '1.0' : policy.latest_version,
     latest_version: policy.latest_version,
-    status: 'agreed',
+    status: requiresReagreement ? 'update_required' : 'agreed',
   }))
 }
 
@@ -29,5 +31,12 @@ export const userMockRoutes: MockRoute[] = [
   { method: 'PUT', path: '/users/login', handler: () => mockUser },
   { method: 'DELETE', path: '/users', handler: () => undefined },
   { method: 'GET', path: '/users/agreements', handler: () => ({ agreements: buildAgreements() }) },
-  { method: 'PUT', path: '/users/agreements', handler: () => undefined },
+  {
+    method: 'PUT',
+    path: '/users/agreements',
+    handler: () => {
+      hasMockReagreed = true
+      return undefined
+    },
+  },
 ]
