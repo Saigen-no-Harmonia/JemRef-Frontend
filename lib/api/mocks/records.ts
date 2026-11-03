@@ -76,7 +76,33 @@ const records: RecordDetailWire[] = [
     },
     memos: [{ label: '要約', content: '学校の戦後史。少し難しい。' }],
   },
+  ...generateSampleRecords(40),
 ]
+
+// ページングの確認用。番号から値を決めるので、再起動しても同じ内容になる
+function generateSampleRecords(length: number): RecordDetailWire[] {
+  const types = ['authored_book', 'journal_article', 'contributed_book_article'] as const
+  const readStatuses = ['unread', 'reading', 'partially_read', 'read'] as const
+
+  return Array.from({ length }, (_, index): RecordDetailWire => {
+    const number = index + 1
+    const type = types[index % types.length]
+    return {
+      record_id: `AHIF98DJ0SJUFY874H${String(100 + number).padStart(18, '0')}`,
+      type,
+      main_title: `サンプル書誌 ${number}`,
+      contributors: [{ name: `著者${number}`, role: 'author' }],
+      publisher: type === 'journal_article' ? undefined : 'サンプル出版',
+      publication_date: `${1980 + number}-04-01`,
+      page_range: type === 'authored_book' ? undefined : `${number}-${number + 20}`,
+      read_status: readStatuses[index % readStatuses.length],
+      container:
+        type === 'authored_book'
+          ? undefined
+          : { main_title: type === 'journal_article' ? 'サンプル紀要' : 'サンプル論集', issue: type === 'journal_article' ? `第${number}号` : undefined },
+    }
+  })
+}
 
 // swagger の record_id（36桁固定文字列）の形式に合わせて採番する
 function generateRecordID(): string {
