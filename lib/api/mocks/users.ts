@@ -1,5 +1,5 @@
 import 'server-only'
-import type { z } from 'zod'
+import { z } from 'zod'
 import type { UserAgreementSchema, UserSchema } from '../users'
 import type { MockRoute } from './index'
 import { mockPolicies } from './policies'
@@ -12,17 +12,24 @@ export const MOCK_USER_ID = '001JSUFP94SNN0000000000000'
 
 const mockUser: UserWire = { user_id: MOCK_USER_ID }
 
-let hasMockReagreed = false
+const mockReagreedPolicyTypes = new Set<string>()
+
+const UpdateAgreementsBodySchema = z.object({
+  policies: z.array(z.object({ policy_type: z.string() })),
+})
 
 function buildAgreements(): UserAgreementWire[] {
-  const requiresReagreement = process.env.API_MOCK_REAGREEMENT === 'true' && !hasMockReagreed
-  return mockPolicies.map((policy) => ({
-    policy_type: policy.policy_type,
-    label: policy.label,
-    agreed_version: requiresReagreement ? '1.0' : policy.latest_version,
-    latest_version: policy.latest_version,
-    status: requiresReagreement ? 'update_required' : 'agreed',
-  }))
+  return mockPolicies.map((policy) => {
+    const requiresReagreement =
+      process.env.API_MOCK_REAGREEMENT === 'true' && !mockReagreedPolicyTypes.has(policy.policy_type)
+    return {
+      policy_type: policy.policy_type,
+      label: policy.label,
+      agreed_version: requiresReagreement ? '1.0' : policy.latest_version,
+      latest_version: policy.latest_version,
+      status: requiresReagreement ? 'update_required' : 'agreed',
+    }
+  })
 }
 
 // MARK: - ルート
@@ -34,8 +41,9 @@ export const userMockRoutes: MockRoute[] = [
   {
     method: 'PUT',
     path: '/users/agreements',
-    handler: () => {
-      hasMockReagreed = true
+    handler: ({ body }) => {
+      const { policies } = UpdateAgreementsBodySchema.parse(body)
+      for (const policy of policies) mockReagreedPolicyTypes.add(policy.policy_type)
       return undefined
     },
   },

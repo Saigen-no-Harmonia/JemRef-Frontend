@@ -13,14 +13,18 @@ export const mockPolicies: PolicyWire[] = [
     label: '利用規約',
     latest_version: '1.2',
     effective_date: '2026-09-30',
-    content: '第1条（目的）\n本規約は、JemRef の利用条件を定めるものです。\n\n第2条（モック）\nこれはモックの規約本文です。',
+    content: Array.from({ length: 30 }, (_, index) =>
+      `第${index + 1}条（モック）\nこれはモックの規約本文です。長い規約でダイアログ内がスクロールすることを確認するための文章です。`
+    ).join('\n\n'),
   },
   {
     policy_type: 'privacy_policy',
     label: 'プライバシーポリシー',
     latest_version: '1.4',
     effective_date: '2026-09-30',
-    content: '1. 取得する情報\nGoogle アカウントのメールアドレス等を取得します。\n\n2. モック\nこれはモックのプライバシーポリシー本文です。',
+    content: Array.from({ length: 30 }, (_, index) =>
+      `${index + 1}. モック\nこれはモックのプライバシーポリシー本文です。長い本文でダイアログ内がスクロールすることを確認するための文章です。`
+    ).join('\n\n'),
   },
 ]
 

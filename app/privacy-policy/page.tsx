@@ -16,7 +16,6 @@ export default async function PrivacyPolicyPage() {
         発効日: {policy.effectiveDate}（バージョン {policy.latestVersion}）
       </p>
 
-      {/* content は改行文字入りテキストなので改行をそのまま表示する */}
       <div className="mt-10 whitespace-pre-wrap text-base leading-relaxed text-body">
         {policy.content}
       </div>

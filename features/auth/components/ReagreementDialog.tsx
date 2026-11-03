@@ -3,18 +3,13 @@ import { useEffect, useId, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui/Toast'
 import { agreeToPoliciesAction } from '@/features/auth/actions'
-import type { UserAgreement } from '@/types/users'
-
-const POLICY_PATHS: Record<string, string> = {
-  terms: '/terms',
-  privacy_policy: '/privacy-policy',
-}
+import type { Policy } from '@/types/policies'
 
 type Props = {
-  agreements: UserAgreement[]
+  policy: Policy
 }
 
-export function ReagreementDialog({ agreements }: Props) {
+export function ReagreementDialog({ policy }: Props) {
   const titleId = useId()
   const router = useRouter()
   const toast = useToast()
@@ -29,9 +24,9 @@ export function ReagreementDialog({ agreements }: Props) {
   const handleAgree = async () => {
     if (submitting) return
     setSubmitting(true)
-    const result = await agreeToPoliciesAction(
-      agreements.map(({ policyType, latestVersion }) => ({ policyType, version: latestVersion }))
-    )
+    const result = await agreeToPoliciesAction([
+      { policyType: policy.policyType, version: policy.latestVersion },
+    ])
     if (!result.ok) {
       setSubmitting(false)
       toast.error('同意の送信に失敗しました。もう一度お試しください')
@@ -49,41 +44,21 @@ export function ReagreementDialog({ agreements }: Props) {
     >
       <div className="fixed inset-0 bg-black/50" aria-hidden="true" />
 
-      <div className="relative w-full max-w-sm rounded-xl bg-white p-6 shadow-md">
+      <div className="relative flex max-h-full w-full max-w-lg flex-col rounded-xl bg-white p-6 shadow-md">
         <h2 id={titleId} className="text-lg font-semibold text-slate-900">
-          規約が更新されました
+          {policy.label}が更新されました
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-body">
-          引き続きご利用いただくには、更新された以下の内容をご確認のうえ同意してください。
+          引き続きご利用いただくには、以下の内容をご確認のうえ同意してください。
         </p>
 
-        <ul className="mt-4 space-y-2">
-          {agreements.map((agreement) => {
-            const path = POLICY_PATHS[agreement.policyType]
-            return (
-              <li
-                key={agreement.policyType}
-                className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm"
-              >
-                {path ? (
-                  <a
-                    href={path}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-primary-600 underline hover:text-primary-700"
-                  >
-                    {agreement.label}
-                  </a>
-                ) : (
-                  <span className="font-medium text-slate-900">{agreement.label}</span>
-                )}
-                <span className="text-slate-500">
-                  v{agreement.agreedVersion} → v{agreement.latestVersion}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
+        <div
+          tabIndex={0}
+          aria-label={`${policy.label}本文`}
+          className="mt-4 max-h-[60vh] min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-gray-50 p-4 text-sm leading-relaxed text-body focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+        >
+          {policy.content}
+        </div>
 
         <div className="mt-6 flex justify-end">
           <button

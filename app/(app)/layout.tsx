@@ -1,30 +1,36 @@
 import { unstable_rethrow } from 'next/navigation'
 import { ReagreementDialog } from '@/features/auth'
+import { getPolicy, PolicyTypeSchema } from '@/lib/api/policies'
 import { getUserAgreements } from '@/lib/api/users'
-import type { UserAgreement } from '@/types/users'
+import type { Policy } from '@/types/policies'
 
 // layout で throw したエラーは同階層の (app)/error.tsx では捕捉されないため、ここでは握りつぶす。
 // SessionExpiredError などはページ側の API 呼び出しで同じエラーになり、error.tsx が処理する。
-async function getPendingAgreements(): Promise<UserAgreement[]> {
+async function getPendingPolicies(): Promise<Policy[]> {
   try {
     const agreements = await getUserAgreements()
-    return agreements.filter((agreement) => agreement.status === 'update_required')
+    const pendingPolicyTypes = agreements
+      .filter((agreement) => agreement.status === 'update_required')
+      .flatMap((agreement) => {
+        const result = PolicyTypeSchema.safeParse(agreement.policyType)
+        return result.success ? [result.data] : []
+      })
+    return await Promise.all(pendingPolicyTypes.map((policyType) => getPolicy(policyType)))
   } catch (error) {
     unstable_rethrow(error)
-    console.error('getPendingAgreements error', error)
+    console.error('getPendingPolicies error', error)
     return []
   }
 }
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const pendingAgreements = await getPendingAgreements()
+  const [pendingPolicy] = await getPendingPolicies()
 
   return (
     <main className="flex-1">
       <div className="mx-auto max-w-5xl px-6 py-8">
-        {/* 再同意が必要な間はページ本体を描画しない */}
-        {pendingAgreements.length > 0
-          ? <ReagreementDialog agreements={pendingAgreements} />
+        {pendingPolicy
+          ? <ReagreementDialog key={pendingPolicy.policyType} policy={pendingPolicy} />
           : children}
       </div>
     </main>

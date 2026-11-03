@@ -31,7 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <body className={`${inter.variable} ${notoSansJp.variable} antialiased`}>
+      <body className={`${inter.variable} ${notoSansJp.variable} antialiased`} suppressHydrationWarning>
         <NextTopLoader color="#4f46e5" showSpinner={false} />
         <ToastProvider>
           <FirebaseAuthSync />
