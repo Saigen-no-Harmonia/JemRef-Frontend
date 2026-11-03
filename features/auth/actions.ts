@@ -1,4 +1,5 @@
 'use server'
+import { unstable_rethrow } from 'next/navigation'
 import { setIDTokenCookie, clearIDTokenCookie } from '@/lib/auth/session'
 import { getPolicy } from '@/lib/api/policies'
 import { createUser, deleteUser, loginUser } from '@/lib/api/users'
@@ -12,6 +13,7 @@ export async function loginAction(IDToken: string): Promise<{ ok: true } | Login
   try {
     await loginUser()
   } catch (error) {
+    unstable_rethrow(error)
     console.error('loginAction error', error)
     await clearIDTokenCookie()
     return { ok: false, reason: 'login_failed' }
@@ -33,6 +35,7 @@ export async function registerAction(IDToken: string): Promise<{ ok: true } | Re
       privacyPolicyAgreedVersion: privacyPolicy.latestVersion,
     })
   } catch (error) {
+    unstable_rethrow(error)
     console.error('registerAction error', error)
     await clearIDTokenCookie()
     return { ok: false, reason: 'registration_failed' }
@@ -48,6 +51,7 @@ export async function withdrawAction(): Promise<{ ok: true } | WithdrawFailure> 
   try {
     await deleteUser()
   } catch (error) {
+    unstable_rethrow(error)
     console.error('withdrawAction error', error)
     return { ok: false, reason: 'withdraw_failed' }
   }

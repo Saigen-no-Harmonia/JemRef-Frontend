@@ -42,19 +42,28 @@
 
 | レイヤー | チェック内容 | 失敗時の挙動 | 目的 |
 |---|---|---|---|
-| 1. `middleware.ts`（Edge） | Cookie の **存在** のみ | Cookie なし → `/` にリダイレクト | 未認証アクセスを Backend に届かせない（安価） |
-| 2. Backend 共通認証ミドルウェア | `VerifyIDToken()` + DB 照会 | 403 → Server Action が Cookie 削除 + `/` リダイレクト | 失効・不正トークンを確実に弾く（厳密） |
+| 1. `proxy.ts` | Cookie の **存在** のみ | Cookie なし → `/` にリダイレクト | 未認証アクセスを Backend に届かせない（安価） |
+| 2. Backend 共通認証ミドルウェア | `VerifyIDToken()` + DB 照会 | 401 → コードに応じて処理（下表） | 失効・不正トークンを確実に弾く（厳密） |
+
+Backend の認証エラーはすべて **401**（403 は使わない）。`code` で意味が分かれる:
+
+| code | 意味 | Frontend の挙動 |
+|---|---|---|
+| `E0001` | ヘッダ不備 / `VerifyIDToken()` 失敗など | `fetchAPI` が `SessionExpiredError` を throw → `(app)/error.tsx` が Firebase でトークンを更新して `reset()`。Firebase ユーザなし or 更新失敗なら `/` へ |
+| `E0007` | 退会済みユーザ | トークン更新では解消しないので `APIError` のまま呼び出し元に任せる |
+| `E0008` | 未登録ユーザ | 同上 |
 
 ### ログイン／サインアップ
 
-Google ログインは upsert 型のため、`/login` `/register` ルートは設けない（プロトタイプ方針）。
+`/login` `/register` ルートは設けず、Google ログインの結果で登録とログインを振り分ける（プロトタイプ方針）。
 
-- トップページ（`/`）に `<GoogleSignInButton>`（Client Component）を配置
-- ボタンクリック → `signInWithPopup(auth, GoogleAuthProvider)` → ID トークン取得 → `loginAction(idToken)` Server Action
-- `loginAction` 内で:
-  1. ID トークンを httpOnly Cookie に Set-Cookie
-  2. `redirect('/records')`
-- 専用のログイン API は持たず、Backend へのユーザー登録は **次の認証付き API 呼び出し時に Backend 共通認証ミドルウェアが lazy に upsert** する（DB に uid なし → INSERT）
+- Header / トップページ（`/`）に `<GoogleLoginButton>`（Client Component）を配置
+- ボタンクリック → sessionStorage に pending intent を保存 → `signInWithRedirect(auth, GoogleAuthProvider)`
+- リダイレクトで戻ると root layout の `<RedirectResultHandler>` が `getRedirectResult` で結果を受け取り、`getAdditionalUserInfo().isNewUser` で分岐:
+  - 新規ユーザ → `registerAction(idToken)`: Cookie を Set-Cookie → 規約・プライバシーポリシーの最新版を取得 → `POST /join`（同意バージョン付き）で Backend にユーザ登録
+  - 既存ユーザ → `loginAction(idToken)`: Cookie を Set-Cookie → `PUT /users/login`
+  - どちらも失敗時は Cookie を削除して失敗を返す。成功したら Client 側で `router.push('/records')`
+- Backend へのユーザ登録は `/join` での **明示的な登録**（lazy upsert はしない）。登録済みユーザの `/join` は 409、未登録ユーザの認証付き API は 401（`E0008`）
 
 ### ログアウト
 
@@ -93,7 +102,7 @@ Google ログインは upsert 型のため、`/login` `/register` ルートは�
 ├── features/                   # Feature単位のモジュール
 │   ├── auth/
 │   │   ├── index.ts            # public API（外部公開するものだけexport）
-│   │   ├── actions.ts          # Server Actions（loginAction / logoutAction）
+│   │   ├── actions.ts          # Server Actions（loginAction / registerAction / logoutAction / withdrawAction）
 │   │   ├── store.ts            # クライアント状態（Zustandなど）
 │   │   ├── types.ts
 │   │   ├── hooks/              # onIdTokenChanged 連携など

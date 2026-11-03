@@ -1,7 +1,7 @@
 'use client'
 import { useEffect } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
-import { useRouter } from 'next/router'
+import { useRouter } from 'next/navigation'
 import { firebaseAuth } from '@/lib/firebase/client'
 import { refreshSession } from '@/features/auth/services/sessionSync'
 import NProgress from 'nprogress'

@@ -1,6 +1,5 @@
 import 'server-only'
 import { APIError } from '../errors'
-import { healthMockRoutes } from './health'
 import { policyMockRoutes } from './policies'
 import { recordMockRoutes } from './records'
 import { userMockRoutes } from './users'
@@ -35,7 +34,6 @@ export type MockRoute = {
 
 // MARK: - ルーティング
 const routes: MockRoute[] = [
-  ...healthMockRoutes,
   ...policyMockRoutes,
   ...userMockRoutes,
   ...recordMockRoutes,

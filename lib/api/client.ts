@@ -1,11 +1,12 @@
 import 'server-only'
 import type { z } from 'zod'
+import { redirect } from 'next/navigation'
 import { getIDToken } from '@/lib/auth/session'
-import { SessionExpiredError, APIError } from './errors'
+import { SessionExpiredError, APIError, MAINTENANCE_PATH, INVALID_ID_TOKEN_CODE } from './errors'
 import { ErrorResponseSchema } from './common'
 import { resolveMock } from './mocks'
 
-// MARK: - fetch ラッパー（認証ヘッダ付与・403 検知）
+// MARK: - fetch ラッパー（認証ヘッダ付与・401 検知）
 export async function fetchAPI(path: string, init: RequestInit = {}): Promise<Response> {
   const token = await getIDToken()
   const headers = new Headers(init.headers)
@@ -18,8 +19,13 @@ export async function fetchAPI(path: string, init: RequestInit = {}): Promise<Re
     cache: 'no-store'
   })
 
-  if (response.status === 403) {
-    throw new SessionExpiredError()
+  if (response.status === 401) {
+    // 呼び出し元（requestAPI）でもボディを読むので clone してから読む
+    const body = await response.clone().json().catch(() => null)
+    const parsed = ErrorResponseSchema.safeParse(body)
+    if (parsed.success && parsed.data.code === INVALID_ID_TOKEN_CODE) {
+      throw new SessionExpiredError()
+    }
   }
 
   return response
@@ -38,6 +44,7 @@ export async function requestAPI<TSchema extends z.ZodTypeAny>(
   schema?: TSchema
 ): Promise<z.output<TSchema> | void> {
   if (process.env.API_MOCK === 'true') {
+    if (process.env.API_MOCK_MAINTENANCE === 'true') redirect(MAINTENANCE_PATH)
     const json = resolveMock(init.method ?? 'GET', path, init.body)
     if (!schema) return
     return schema.parse(json)
@@ -46,6 +53,9 @@ export async function requestAPI<TSchema extends z.ZodTypeAny>(
   const response = await fetchAPI(path, init)
 
   if (!response.ok) {
+    // メンテナンス中。error boundary ではなく専用画面へ遷移させる
+    if (response.status === 503) redirect(MAINTENANCE_PATH)
+
     const body = await response.json().catch(() => null)
     const parsed = ErrorResponseSchema.safeParse(body)
     const code = parsed.success ? (parsed.data.code ?? 'unknown') : 'unknown'
