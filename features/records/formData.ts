@@ -61,7 +61,8 @@ const RecordFormSchema = z.object({
 // MARK: - 変換
 export function parseRecordFormData(formData: FormData): ParseResult {
   const type = getText(formData, 'type')
-  const hasContainer = type === 'journal_article' || type === 'contributed_book_article'
+  const hasContainer =
+    (type === 'journal_article' || type === 'contributed_book_article') && getText(formData, 'hasContainer') === 'true'
 
   const raw = {
     type,

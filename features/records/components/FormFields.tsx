@@ -94,6 +94,23 @@ export function SelectControl({ hasError, ...selectProps }: ComponentProps<'sele
   )
 }
 
+// melta-ui/components/radio.md の横並び。丸の見た目は globals.css の input[type="radio"] で整える
+type RadioOptionProps = { label: string } & Omit<ComponentProps<'input'>, 'type' | 'className'>
+
+export function RadioOption({ label, disabled, ...inputProps }: RadioOptionProps) {
+  return (
+    <label className={`inline-flex items-center gap-2 ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+      <input
+        {...inputProps}
+        type="radio"
+        disabled={disabled}
+        className="border-slate-300 text-primary-500 focus:ring-2 focus:ring-primary-500/50"
+      />
+      <span className={`text-sm ${disabled ? 'text-slate-400' : 'text-slate-700'}`}>{label}</span>
+    </label>
+  )
+}
+
 // MARK: - グループ
 export function FormSection({ title, children }: { title: string; children: ReactNode }) {
   return (

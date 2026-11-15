@@ -15,7 +15,7 @@ import type { RecordFormFailure } from '../actions'
 import type { FieldErrors } from '../formData'
 import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard'
 import { CONTRIBUTOR_ROLE_LABELS, READ_STATUS_LABELS, RECORD_TYPE_LABELS } from '../labels'
-import { FormSection, SelectControl, SelectField, TextField, inputClassName } from './FormFields'
+import { FormSection, RadioOption, SelectControl, SelectField, TextField, inputClassName } from './FormFields'
 import { RepeatableRows } from './RepeatableRows'
 
 type Props = {
@@ -29,6 +29,7 @@ type Props = {
 export function RecordForm({ action, record, submitLabel, cancelHref }: Props) {
   const toast = useToast()
   const [type, setType] = useState<RecordType>(record?.type ?? 'authored_book')
+  const [hasContainer, setHasContainer] = useState(!!record?.container)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [isPending, startTransition] = useTransition()
   const [isDirty, setIsDirty] = useState(false)
@@ -58,11 +59,13 @@ export function RecordForm({ action, record, submitLabel, cancelHref }: Props) {
     <form onSubmit={handleSubmit} onInput={() => setIsDirty(true)} className="space-y-10">
       <fieldset>
         <legend className="mb-4 text-lg font-semibold text-slate-900">種別</legend>
+        {/* 種別を変えると入力済みの項目と合わなくなるので、編集では変更させない。disabled の radio は送信されないので hidden で送る */}
+        {record && <input type="hidden" name="type" value={record.type} />}
         <div className="grid grid-cols-3 gap-3">
           {RECORD_TYPES.map((recordType) => (
             <label
               key={recordType}
-              className="flex cursor-pointer items-center justify-center rounded-lg border text-center border-slate-300 bg-white px-4 py-3 text-base font-medium text-slate-700 transition-colors hover:bg-slate-50 has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50 has-[:checked]:text-primary-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-500/50"
+              className="flex items-center justify-center rounded-lg border text-center border-slate-300 bg-white px-4 py-3 text-base font-medium text-slate-700 transition-colors has-[:enabled]:cursor-pointer has-[:enabled]:hover:bg-slate-50 has-[:disabled]:cursor-not-allowed has-[:disabled:not(:checked)]:opacity-50 has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50 has-[:checked]:text-primary-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-500/50"
             >
               <input
                 type="radio"
@@ -70,12 +73,14 @@ export function RecordForm({ action, record, submitLabel, cancelHref }: Props) {
                 value={recordType}
                 checked={type === recordType}
                 onChange={() => setType(recordType)}
+                disabled={!!record}
                 className="sr-only"
               />
               {RECORD_TYPE_LABELS[recordType]}
             </label>
           ))}
         </div>
+        {record && <p className="mt-1 text-xs text-slate-500">種別は登録後に変更できません</p>}
         {fieldErrors.type && <p className="mt-1 text-sm text-red-600">{fieldErrors.type}</p>}
       </fieldset>
 
@@ -128,32 +133,58 @@ export function RecordForm({ action, record, submitLabel, cancelHref }: Props) {
 
       {!isAuthoredBook && (
         <FormSection title={isJournalArticle ? '掲載誌' : '収録書籍'}>
-          <TextField
-            label={isJournalArticle ? '誌名' : '書名'}
-            name="containerMainTitle"
-            required
-            defaultValue={record?.container?.mainTitle}
-            error={fieldErrors['container.mainTitle']}
-          />
-          <TextField label="副題" name="containerSubTitle" defaultValue={record?.container?.subTitle} />
-          {!isJournalArticle && (
-            <div>
-              <p className="mb-1 text-sm font-medium text-slate-700">編者等</p>
-              <ContributorRows
-                namePrefix="containerContributor"
-                rowLabel="編者等"
-                defaultRole="compiler"
-                contributors={record?.container?.contributors}
-                error={fieldErrors['container.contributors']}
+          {/* swagger 上は書名／誌名が必須だが、コンテナ自体は任意。登録するときだけ書名／誌名を必須にする */}
+          <fieldset>
+            <legend className="mb-3 text-sm font-medium text-slate-700">
+              {isJournalArticle ? '掲載誌' : '収録書籍'}の情報
+            </legend>
+            <div className="flex flex-wrap gap-6">
+              <RadioOption
+                name="hasContainer"
+                value="true"
+                label="入力する"
+                checked={hasContainer}
+                onChange={() => setHasContainer(true)}
+              />
+              <RadioOption
+                name="hasContainer"
+                value="false"
+                label="入力しない"
+                checked={!hasContainer}
+                onChange={() => setHasContainer(false)}
               />
             </div>
+          </fieldset>
+          {hasContainer && (
+            <>
+              <TextField
+                label={isJournalArticle ? '誌名' : '書名'}
+                name="containerMainTitle"
+                required
+                defaultValue={record?.container?.mainTitle}
+                error={fieldErrors['container.mainTitle']}
+              />
+              <TextField label="副題" name="containerSubTitle" defaultValue={record?.container?.subTitle} />
+              {!isJournalArticle && (
+                <div>
+                  <p className="mb-1 text-sm font-medium text-slate-700">編者等</p>
+                  <ContributorRows
+                    namePrefix="containerContributor"
+                    rowLabel="編者等"
+                    defaultRole="compiler"
+                    contributors={record?.container?.contributors}
+                    error={fieldErrors['container.contributors']}
+                  />
+                </div>
+              )}
+              <div className="grid gap-5 sm:grid-cols-2">
+                <TextField label="巻" name="containerVolume" placeholder="第1巻" defaultValue={record?.container?.volume} />
+                {isJournalArticle && (
+                  <TextField label="号" name="containerIssue" placeholder="第11号" defaultValue={record?.container?.issue} />
+                )}
+              </div>
+            </>
           )}
-          <div className="grid gap-5 sm:grid-cols-2">
-            <TextField label="巻" name="containerVolume" placeholder="第1巻" defaultValue={record?.container?.volume} />
-            {isJournalArticle && (
-              <TextField label="号" name="containerIssue" placeholder="第11号" defaultValue={record?.container?.issue} />
-            )}
-          </div>
         </FormSection>
       )}
 
