@@ -1,6 +1,7 @@
 import 'server-only'
 import { z } from 'zod'
 import { requestAPI } from './client'
+import { nullishToUndefined } from './common'
 import {
   POLICY_AGREEMENT_STATUSES,
   type CreateUserInput,
@@ -40,7 +41,7 @@ export const UserAgreementSchema = z
 // MARK: - レスポンススキーマ
 export const UserAgreementsResponseSchema = z
   .object({
-    agreements: z.array(UserAgreementSchema).optional(),
+    agreements: nullishToUndefined(z.array(UserAgreementSchema)),
   })
   .transform((raw): UserAgreement[] => raw.agreements ?? [])
 

@@ -1,7 +1,7 @@
 import 'server-only'
 import { z } from 'zod'
 import { requestAPI } from './client'
-import { StatusResponseSchema } from './common'
+import { StatusResponseSchema, nullishToUndefined } from './common'
 import {
   CONTRIBUTOR_ROLES,
   READ_STATUSES,
@@ -43,7 +43,7 @@ export const ContributorInfoSchema = z
 export const MemoInfoSchema = z
   .object({
     content: z.string(),
-    label: z.string().optional(),
+    label: nullishToUndefined(z.string()),
   })
   .transform((raw): MemoInfo => ({
     content: raw.content,
@@ -53,7 +53,7 @@ export const MemoInfoSchema = z
 // MARK: - URL スキーマ
 export const UrlInfoSchema = z
   .object({
-    label: z.string().optional(),
+    label: nullishToUndefined(z.string()),
     value: z.string(),
   })
   .transform((raw): UrlInfo => ({
@@ -64,9 +64,9 @@ export const UrlInfoSchema = z
 // MARK: - 書誌項目スキーマ
 export const OptionValuesSchema = z
   .object({
-    edition: z.string().optional(),
-    isbn: z.string().optional(),
-    original_title: z.string().optional(),
+    edition: nullishToUndefined(z.string()),
+    isbn: nullishToUndefined(z.string()),
+    original_title: nullishToUndefined(z.string()),
   })
   .transform((raw): OptionValues => ({
     edition: raw.edition,
@@ -77,13 +77,13 @@ export const OptionValuesSchema = z
 // MARK: - コンテナスキーマ
 export const ContainerDetailItemSchema = z
   .object({
-    contributors: z.array(ContributorInfoSchema).optional(),
-    issue: z.string().optional(),
+    contributors: nullishToUndefined(z.array(ContributorInfoSchema)),
+    issue: nullishToUndefined(z.string()),
     main_title: z.string(),
-    option_values: OptionValuesSchema.optional(),
-    read_status: ReadStatusSchema.optional(),
-    sub_title: z.string().optional(),
-    volume: z.string().optional(),
+    option_values: nullishToUndefined(OptionValuesSchema),
+    read_status: nullishToUndefined(ReadStatusSchema),
+    sub_title: nullishToUndefined(z.string()),
+    volume: nullishToUndefined(z.string()),
   })
   .transform((raw): ContainerDetailItem => ({
     contributors: raw.contributors,
@@ -97,11 +97,11 @@ export const ContainerDetailItemSchema = z
 
 export const ContainerListItemSchema = z
   .object({
-    contributors: z.array(ContributorInfoSchema).optional(),
-    issue: z.string().optional(),
+    contributors: nullishToUndefined(z.array(ContributorInfoSchema)),
+    issue: nullishToUndefined(z.string()),
     main_title: z.string().optional(),
-    sub_title: z.string().optional(),
-    volume: z.string().optional(),
+    sub_title: nullishToUndefined(z.string()),
+    volume: nullishToUndefined(z.string()),
   })
   .transform((raw): ContainerListItem => ({
     contributors: raw.contributors,
@@ -114,19 +114,19 @@ export const ContainerListItemSchema = z
 // MARK: - 書誌情報スキーマ
 export const RecordDetailSchema = z
   .object({
-    container: ContainerDetailItemSchema.optional(),
-    contributors: z.array(ContributorInfoSchema).optional(),
+    container: nullishToUndefined(ContainerDetailItemSchema),
+    contributors: nullishToUndefined(z.array(ContributorInfoSchema)),
     main_title: z.string(),
-    memos: z.array(MemoInfoSchema).optional(),
-    option_values: OptionValuesSchema.optional(),
-    page_range: z.string().optional(),
-    publication_date: z.string().optional(),
-    publisher: z.string().optional(),
-    read_status: ReadStatusSchema.optional(),
+    memos: nullishToUndefined(z.array(MemoInfoSchema)),
+    option_values: nullishToUndefined(OptionValuesSchema),
+    page_range: nullishToUndefined(z.string()),
+    publication_date: nullishToUndefined(z.string()),
+    publisher: nullishToUndefined(z.string()),
+    read_status: nullishToUndefined(ReadStatusSchema),
     record_id: z.string(),
-    sub_title: z.string().optional(),
+    sub_title: nullishToUndefined(z.string()),
     type: RecordTypeSchema,
-    urls: z.array(UrlInfoSchema).optional(),
+    urls: nullishToUndefined(z.array(UrlInfoSchema)),
   })
   .transform((raw): RecordDetail => ({
     container: raw.container,
@@ -146,15 +146,15 @@ export const RecordDetailSchema = z
 
 export const RecordListItemSchema = z
   .object({
-    container: ContainerListItemSchema.optional(),
-    contributors: z.array(ContributorInfoSchema).optional(),
+    container: nullishToUndefined(ContainerListItemSchema),
+    contributors: nullishToUndefined(z.array(ContributorInfoSchema)),
     main_title: z.string(),
-    page_range: z.string().optional(),
-    publication_date: z.string().optional(),
-    publisher: z.string().optional(),
-    read_status: ReadStatusSchema.optional(),
+    page_range: nullishToUndefined(z.string()),
+    publication_date: nullishToUndefined(z.string()),
+    publisher: nullishToUndefined(z.string()),
+    read_status: nullishToUndefined(ReadStatusSchema),
     record_id: z.string(),
-    sub_title: z.string().optional(),
+    sub_title: nullishToUndefined(z.string()),
     type: RecordTypeSchema,
   })
   .transform((raw): RecordListItem => ({
@@ -233,7 +233,7 @@ function toRecordRequestPayload(input: RecordInput) {
 
 function buildRecordsQuery(params: GetRecordsParams = {}): string {
   const query = new URLSearchParams()
-  if (params.contributorName !== undefined) query.set('contributorName', params.contributorName)
+  if (params.contributorName !== undefined) query.set('contributor_name', params.contributorName)
   if (params.limit !== undefined) query.set('limit', String(params.limit))
   if (params.offset !== undefined) query.set('offset', String(params.offset))
   if (params.publishYear !== undefined) query.set('publish_year', params.publishYear)

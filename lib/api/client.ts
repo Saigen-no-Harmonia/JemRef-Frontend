@@ -6,14 +6,27 @@ import { SessionExpiredError, APIError, MAINTENANCE_PATH, INVALID_ID_TOKEN_CODE 
 import { ErrorResponseSchema } from './common'
 import { resolveMock } from './mocks'
 
+// MARK: - 接続設定
+const API_VERSION_PATH = '/api/v0'
+const API_KEY_HEADER = 'X-API-Key'
+
+function requireEnvironmentVariable(name: 'API_BASE_URL' | 'API_KEY'): string {
+  const value = process.env[name]
+  if (!value) throw new Error(`環境変数 ${name} が設定されていません`)
+  return value
+}
+
 // MARK: - fetch ラッパー（認証ヘッダ付与・401 検知）
 export async function fetchAPI(path: string, init: RequestInit = {}): Promise<Response> {
+  const baseURL = requireEnvironmentVariable('API_BASE_URL')
+  const apiKey = requireEnvironmentVariable('API_KEY')
   const token = await getIDToken()
   const headers = new Headers(init.headers)
   if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+  headers.set(API_KEY_HEADER, apiKey)
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
-  const response = await fetch(`${process.env.API_BASE_URL}${path}`, {
+  const response = await fetch(`${baseURL.replace(/\/+$/, '')}${API_VERSION_PATH}${path}`, {
     ...init,
     headers,
     cache: 'no-store'
