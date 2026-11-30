@@ -1,5 +1,6 @@
 'use client'
 import { useTransition } from 'react'
+import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui/Toast'
 import { deleteRecordAction } from '../actions'
 
@@ -9,15 +10,20 @@ type Props = {
 }
 
 export function DeleteRecordButton({ recordID, title }: Props) {
+  const router = useRouter()
   const toast = useToast()
   const [isPending, startTransition] = useTransition()
 
   const handleClick = () => {
     if (!window.confirm(`「${title}」を削除しますか？この操作は取り消せません`)) return
     startTransition(async () => {
-      // 成功時は一覧へ redirect されるので、戻ってくるのは失敗のときだけ
-      await deleteRecordAction(recordID)
-      toast.error('削除に失敗しました。時間をおいてもう一度お試しください')
+      const result = await deleteRecordAction(recordID)
+      if (!result.ok) {
+        toast.error('削除に失敗しました。時間をおいてもう一度お試しください')
+        return
+      }
+      toast.success('書誌情報を削除しました')
+      router.push('/records')
     })
   }
 

@@ -1,58 +1,53 @@
 'use server'
-import { redirect } from 'next/navigation'
 import { createRecord, deleteRecord, updateRecord } from '@/lib/api/records'
 import { APIError } from '@/lib/api/errors'
 import { parseRecordFormData, type FieldErrors } from './formData'
 
-export type RecordFormFailure =
+export type RecordFormResult =
+  | { ok: true; recordID: string }
   | { ok: false; reason: 'invalid'; fieldErrors: FieldErrors }
   | { ok: false; reason: 'save_failed' }
 
-export type DeleteRecordFailure = { ok: false; reason: 'delete_failed' }
+export type DeleteRecordResult = { ok: true } | { ok: false; reason: 'delete_failed' }
 
-// どの action も成功時は redirect するので、戻り値は失敗のときだけ。
+// 成功のトーストを出せるよう、成功時も redirect せず結果を返して遷移は Client 側に任せる。
 // SessionExpiredError などの APIError 以外はそのまま投げて (app)/error.tsx に任せる。
-// redirect は例外を投げて動くので try の外で呼ぶ。
 
-export async function createRecordAction(formData: FormData): Promise<RecordFormFailure> {
+export async function createRecordAction(formData: FormData): Promise<RecordFormResult> {
   const parsed = parseRecordFormData(formData)
   if (!parsed.ok) return { ok: false, reason: 'invalid', fieldErrors: parsed.fieldErrors }
 
-  let recordID: string
   try {
-    ({ recordID } = await createRecord(parsed.input))
+    const { recordID } = await createRecord(parsed.input)
+    return { ok: true, recordID }
   } catch (error) {
     if (!(error instanceof APIError)) throw error
     console.error('createRecordAction error', error)
     return { ok: false, reason: 'save_failed' }
   }
-
-  redirect(`/records/${encodeURIComponent(recordID)}`)
 }
 
-export async function updateRecordAction(recordID: string, formData: FormData): Promise<RecordFormFailure> {
+export async function updateRecordAction(recordID: string, formData: FormData): Promise<RecordFormResult> {
   const parsed = parseRecordFormData(formData)
   if (!parsed.ok) return { ok: false, reason: 'invalid', fieldErrors: parsed.fieldErrors }
 
   try {
     await updateRecord(recordID, parsed.input)
+    return { ok: true, recordID }
   } catch (error) {
     if (!(error instanceof APIError)) throw error
     console.error('updateRecordAction error', error)
     return { ok: false, reason: 'save_failed' }
   }
-
-  redirect(`/records/${encodeURIComponent(recordID)}`)
 }
 
-export async function deleteRecordAction(recordID: string): Promise<DeleteRecordFailure> {
+export async function deleteRecordAction(recordID: string): Promise<DeleteRecordResult> {
   try {
     await deleteRecord(recordID)
+    return { ok: true }
   } catch (error) {
     if (!(error instanceof APIError)) throw error
     console.error('deleteRecordAction error', error)
     return { ok: false, reason: 'delete_failed' }
   }
-
-  redirect('/records')
 }

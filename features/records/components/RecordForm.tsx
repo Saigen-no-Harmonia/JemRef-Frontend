@@ -1,6 +1,7 @@
 'use client'
 import { useState, useTransition, type SubmitEvent } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui/Toast'
 import {
   CONTRIBUTOR_ROLES,
@@ -11,22 +12,25 @@ import {
   type RecordDetail,
   type RecordType,
 } from '@/types/records'
-import type { RecordFormFailure } from '../actions'
+import type { RecordFormResult } from '../actions'
 import type { FieldErrors } from '../formData'
 import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard'
 import { CONTRIBUTOR_ROLE_LABELS, READ_STATUS_LABELS, RECORD_TYPE_LABELS } from '../labels'
 import { FormSection, RadioOption, SelectControl, SelectField, TextField, inputClassName } from './FormFields'
+import { PublicationDateField } from './PublicationDateField'
 import { RepeatableRows } from './RepeatableRows'
 
 type Props = {
-  action: (formData: FormData) => Promise<RecordFormFailure>
+  action: (formData: FormData) => Promise<RecordFormResult>
   record?: RecordDetail
   submitLabel: string
+  successMessage: string
   cancelHref: string
 }
 
 // 登録と編集で使う。編集では record の値を各入力欄の初期値にする
-export function RecordForm({ action, record, submitLabel, cancelHref }: Props) {
+export function RecordForm({ action, record, submitLabel, successMessage, cancelHref }: Props) {
+  const router = useRouter()
   const toast = useToast()
   const [type, setType] = useState<RecordType>(record?.type ?? 'authored_book')
   const [hasContainer, setHasContainer] = useState(!!record?.container)
@@ -44,8 +48,12 @@ export function RecordForm({ action, record, submitLabel, cancelHref }: Props) {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
     startTransition(async () => {
-      // 成功時は詳細画面へ redirect されるので、戻ってくるのは失敗のときだけ
       const result = await action(formData)
+      if (result.ok) {
+        toast.success(successMessage)
+        router.push(`/records/${encodeURIComponent(result.recordID)}`)
+        return
+      }
       if (result.reason === 'invalid') {
         setFieldErrors(result.fieldErrors)
         return
@@ -107,15 +115,7 @@ export function RecordForm({ action, record, submitLabel, cancelHref }: Props) {
 
       <FormSection title="出版情報">
         {!isJournalArticle && <TextField label="出版社" name="publisher" defaultValue={record?.publisher} />}
-        <TextField
-          label="出版年月日"
-          name="publicationDate"
-          placeholder="2022-11-30"
-          hint="年のみ（2022）や年月（2022-11）でも登録できます"
-          inputMode="numeric"
-          defaultValue={record?.publicationDate}
-          error={fieldErrors.publicationDate}
-        />
+        <PublicationDateField defaultValue={record?.publicationDate} error={fieldErrors.publicationDate} />
         {!isAuthoredBook && <TextField label="ページ範囲" name="pageRange" placeholder="15-46" defaultValue={record?.pageRange} />}
         {!isJournalArticle && (
           <div className="grid gap-5 sm:grid-cols-2">

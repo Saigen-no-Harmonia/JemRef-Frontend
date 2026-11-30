@@ -27,7 +27,8 @@ const RecordFormSchema = z.object({
   publisher: z.string().optional(),
   publicationDate: z
     .string()
-    .regex(PUBLICATION_DATE_PATTERN, '2022 / 2022-11 / 2022-11-30 のいずれかの形で入力してください')
+    .regex(PUBLICATION_DATE_PATTERN, '年・月・日の順に選んでください')
+    .refine(isExistingDate, '存在しない日付です')
     .optional(),
   pageRange: z.string().optional(),
   optionValues: z
@@ -70,7 +71,7 @@ export function parseRecordFormData(formData: FormData): ParseResult {
     subTitle: getText(formData, 'subTitle'),
     contributors: getContributors(formData, 'contributor'),
     publisher: getText(formData, 'publisher'),
-    publicationDate: getText(formData, 'publicationDate'),
+    publicationDate: getPublicationDate(formData),
     pageRange: getText(formData, 'pageRange'),
     optionValues: omitEmpty({
       edition: getText(formData, 'edition'),
@@ -120,6 +121,20 @@ function zipRows(formData: FormData, names: string[]): (string | undefined)[][] 
   return columns[0].map((_, rowIndex) => columns.map((column) => column[rowIndex]))
 }
 
+// 年・月・日の欄を Backend の形（2022 / 2022-11 / 2022-11-30）にまとめる。
+// 年のない月や月のない日は、形式エラーになる形のまま返してスキーマに弾かせる
+function getPublicationDate(formData: FormData): string | undefined {
+  const year = getText(formData, 'publicationYear') ?? ''
+  const month = getText(formData, 'publicationMonth')
+  const day = getText(formData, 'publicationDay')
+  if (!year && !month && !day) return undefined
+
+  let value = year
+  if (month || day) value += `-${month?.padStart(2, '0') ?? ''}`
+  if (day) value += `-${day.padStart(2, '0')}`
+  return value
+}
+
 // 名前が空の行は入力されなかったものとして捨てる
 function getContributors(formData: FormData, prefix: string) {
   return nonEmptyArray(
@@ -147,6 +162,15 @@ function toFieldErrors(error: z.ZodError): FieldErrors {
     fieldErrors[key] ??= issue.message
   }
   return fieldErrors
+}
+
+// Backend は time.Parse で実在する日付かまで確かめるので、2022-02-30 などはここで弾いて欄の下に出す
+function isExistingDate(value: string): boolean {
+  const [year, month = 1, day = 1] = value.split('-').map(Number)
+  // Date.UTC は 0〜99 年を 1900 年代に読み替えるので setUTCFullYear で組み立てる
+  const date = new Date(0)
+  date.setUTCFullYear(year, month - 1, day)
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
 }
 
 function isWebURL(value: string): boolean {

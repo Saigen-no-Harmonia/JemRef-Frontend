@@ -149,62 +149,65 @@ body {
   }
 }
 
-/* Radio Button（melta-ui radio.md 準拠） */
-input[type="radio"] {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 1.125rem;
-  height: 1.125rem;
-  border: 2px solid #cbd5e1;
-  border-radius: 9999px;
-  background-color: #fff;
-  outline: none !important;
-  box-shadow: none !important;
-  cursor: pointer;
-  flex-shrink: 0;
-  position: relative;
-}
+/* Radio Button（melta-ui radio.md 準拠）
+   base レイヤーに置き、sr-only などのユーティリティで上書きできるようにする */
+@layer base {
+  input[type="radio"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 2px solid #cbd5e1;
+    border-radius: 9999px;
+    background-color: #fff;
+    outline: none !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+  }
 
-input[type="radio"]:checked {
-  border-color: var(--color-primary-500);
-  border-width: 2px;
-  background-color: #fff;
-}
+  input[type="radio"]:checked {
+    border-color: var(--color-primary-500);
+    border-width: 2px;
+    background-color: #fff;
+  }
 
-input[type="radio"]:checked::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 9999px;
-  background-color: var(--color-primary-500);
-}
+  input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--color-primary-500);
+  }
 
-input[type="radio"]:focus {
-  outline: none !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3) !important;
-}
+  input[type="radio"]:focus {
+    outline: none !important;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3) !important;
+  }
 
-input[type="radio"]:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+  input[type="radio"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 
-input[type="radio"][aria-invalid="true"] {
-  border-color: #ef4444;
-}
+  input[type="radio"][aria-invalid="true"] {
+    border-color: #ef4444;
+  }
 
-input[type="radio"][aria-invalid="true"]:focus {
-  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3) !important;
-}
+  input[type="radio"][aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3) !important;
+  }
 
-input[type="radio"][aria-invalid="true"]:checked {
-  border-color: #ef4444;
-}
+  input[type="radio"][aria-invalid="true"]:checked {
+    border-color: #ef4444;
+  }
 
-input[type="radio"][aria-invalid="true"]:checked::after {
-  background-color: #ef4444;
+  input[type="radio"][aria-invalid="true"]:checked::after {
+    background-color: #ef4444;
+  }
 }
