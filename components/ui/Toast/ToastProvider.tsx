@@ -6,7 +6,7 @@ export const ToastContext = createContext<ToastApi | null>(null)
 
 const TOAST_LIMIT = 5
 const AUTO_DISMISS_DURATION = 5000
-const EXIT_ANIMATION_DURATION = 250
+const EXIT_ANIMATION_DURATION = 300
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
@@ -57,7 +57,7 @@ function ToastContainer({ toasts, onDismiss }: {
   return (
     <div
       aria-label="通知"
-      className="fixed top-20 right-4 z-50 flex w-full max-w-sm flex-col gap-3"
+      className="fixed inset-x-4 top-20 z-50 mx-auto flex max-w-sm flex-col gap-3"
     >
       {toasts.map((toast) => (
         <ToastItem

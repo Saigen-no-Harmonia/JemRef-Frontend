@@ -84,32 +84,29 @@ body {
   }
 }
 
-/* Toast Enter（melta-ui toast.md 準拠） */
+/* Toast（melta-ui toast.md / motion.md 準拠。上中央に出すので横ではなく上から下ろす） */
 @keyframes toastEnter {
-  from { transform: translateX(100%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
+  from { transform: translateY(-0.75rem); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 .toast-enter {
-  animation: toastEnter 250ms ease-out;
+  animation: toastEnter 300ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+@keyframes toastExit {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-0.75rem); opacity: 0; }
+}
+
+.toast-exit {
+  animation: toastExit 300ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .toast-enter {
     animation: none;
   }
-}
-
-@keyframes toastExit {
-  from { transform: translateX(0); opacity: 1; }
-  to { transform: translateX(100%); opacity: 0; }
-}
-
-.toast-exit {
-  animation: toastExit 250ms ease-in forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
   .toast-exit {
     animation: none;
     opacity: 0;
