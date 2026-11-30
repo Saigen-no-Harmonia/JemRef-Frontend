@@ -307,6 +307,8 @@ function ContributorRows({ namePrefix, rowLabel, defaultRole, contributors, erro
             aria-label={`${rowLabel}${index + 1}の名前`}
             placeholder="名前（例: 木村元）"
             defaultValue={contributors?.[rowKey]?.name}
+            autoComplete="off"
+            data-1p-ignore
             className={inputClassName()}
           />
           <SelectControl
