@@ -1,6 +1,5 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
 import {
   getRedirectResult,
   getAdditionalUserInfo,
@@ -41,19 +40,23 @@ export function RedirectResultHandler() {
   const pathname = usePathname()
   const toast = useToast()
   const [processingKind, setProcessingKind] = useState<PendingAuthKind | null>(null)
-  const initialPathnameRef = useRef<string | null>(null)
+  const [navigationTarget, setNavigationTarget] = useState<string | null>(null)
 
   const finishProcessing = useCallback(() => {
     clearPendingAuth()
   }, [])
 
-  useEffect(() => {
-    if (initialPathnameRef.current === null) {
-      initialPathnameRef.current = pathname
-      return
-    }
+  // loginAction の Cookie 設定で / が再描画され redirect('/records') が走るため、
+  // router.push より先に遷移が終わっていることがある。pathname の「変化」ではなく到達で判定する
+  if (navigationTarget !== null && pathname === navigationTarget) {
     setProcessingKind(null)
-  }, [pathname])
+    setNavigationTarget(null)
+  }
+
+  const navigate = useCallback((path: string) => {
+    setNavigationTarget(path)
+    router.push(path)
+  }, [router])
 
   useEffect(() => {
     if (handled.current) return
@@ -63,7 +66,7 @@ export function RedirectResultHandler() {
       const intent = getPendingAuthSnapshot()
 
       if (intent) {
-        flushSync(() => setProcessingKind(intent))
+        setProcessingKind(intent)
       }
 
       let redirectResult
@@ -88,7 +91,7 @@ export function RedirectResultHandler() {
       }
 
       if (!intent) {
-        flushSync(() => setProcessingKind(PendingAuthKind.Login))
+        setProcessingKind(PendingAuthKind.Login)
       }
 
       let navigated = false
@@ -104,7 +107,7 @@ export function RedirectResultHandler() {
           await signOut(firebaseAuth).catch(() => {})
           finishProcessing()
           navigated = true
-          router.push('/')
+          navigate('/')
           toast.success('退会が完了しました')
           return
         }
@@ -131,8 +134,9 @@ export function RedirectResultHandler() {
         }
 
         await waitForFirebaseUser()
+        finishProcessing()
         navigated = true
-        router.push('/records')
+        navigate('/records')
         toast.success(isNewUser ? 'アカウントを登録しました' : 'ログインしました')
       } finally {
         if (!navigated) {
@@ -141,7 +145,7 @@ export function RedirectResultHandler() {
       }
     }
     run()
-  }, [finishProcessing, router, toast])
+  }, [finishProcessing, navigate, toast])
 
   if (!processingKind) return null
 
