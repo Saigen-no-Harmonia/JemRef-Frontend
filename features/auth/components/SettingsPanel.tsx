@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { signOut } from 'firebase/auth'
 import { firebaseAuth } from '@/lib/firebase/client'
-import { logoutAction } from '@/features/auth/actions'
+import { clearSession } from '../services/sessionSync'
 import { useAuthUser } from '../hooks/useAuthUser'
 import { useWithdrawAccount } from '../hooks/useWithdrawAccount'
 import { DeleteAccountDialog } from './DeleteAccountDialog'
@@ -18,9 +18,10 @@ export function SettingsPanel() {
   useEffect(() => {
     if (authState.status !== 'error') return
     void (async () => {
-      try { await logoutAction() } finally {
+      try { await clearSession() } finally {
         try { await signOut(firebaseAuth) } catch {}
         router.push('/')
+        router.refresh()
       }
     })()
   }, [authState.status, router])

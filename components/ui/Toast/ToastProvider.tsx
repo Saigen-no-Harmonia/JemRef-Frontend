@@ -57,7 +57,7 @@ function ToastContainer({ toasts, onDismiss }: {
   return (
     <div
       aria-label="通知"
-      className="fixed inset-x-4 top-20 z-50 mx-auto flex max-w-sm flex-col gap-3"
+      className="fixed inset-x-4 top-20 z-50 ml-auto flex max-w-sm flex-col gap-3"
     >
       {toasts.map((toast) => (
         <ToastItem

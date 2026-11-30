@@ -67,8 +67,9 @@ Backend の認証エラーはすべて **401**（403 は使わない）。`code`
 
 ### ログアウト
 
-- `<LogoutButton>` クリック → `logoutAction()` Server Action
-- `logoutAction` 内で ID トークン Cookie を削除（`Set-Cookie: max-age=0`）
+- `<LogoutButton>` クリック → `clearSession()` で `DELETE /api/session`（Route Handler）を呼び、ID トークン Cookie を削除（`Set-Cookie: max-age=0`）
+- Server Action は使わない。Server Action で Cookie を変更すると Next が現在のページを Cookie なしで再描画し、認証付き API が 401 になる
+- 退会も同じ理由で、`withdrawAction`（`DELETE /users`）は Cookie に触れず、成功後に Client 側で `clearSession()` → `signOut(auth)` を呼ぶ
 - 完了後、Client 側で `signOut(auth)` を呼び Firebase SDK の状態をクリア → `router.push('/')`
 - Firebase ID トークンは JWT のため Backend 側で個別失効できない。Cookie 削除 + `signOut` で実質ログアウトとする（既発行トークンは寿命1時間で自然失効）
 
@@ -102,7 +103,7 @@ Backend の認証エラーはすべて **401**（403 は使わない）。`code`
 ├── features/                   # Feature単位のモジュール
 │   ├── auth/
 │   │   ├── index.ts            # public API（外部公開するものだけexport）
-│   │   ├── actions.ts          # Server Actions（loginAction / registerAction / logoutAction / withdrawAction）
+│   │   ├── actions.ts          # Server Actions（loginAction / registerAction / withdrawAction）
 │   │   ├── store.ts            # クライアント状態（Zustandなど）
 │   │   ├── types.ts
 │   │   ├── hooks/              # onIdTokenChanged 連携など

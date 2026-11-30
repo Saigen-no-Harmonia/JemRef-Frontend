@@ -84,10 +84,10 @@ body {
   }
 }
 
-/* Toast（melta-ui toast.md / motion.md 準拠。上中央に出すので横ではなく上から下ろす） */
+/* Toast（melta-ui toast.md / motion.md 準拠） */
 @keyframes toastEnter {
-  from { transform: translateY(-0.75rem); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
 }
 
 .toast-enter {
@@ -95,8 +95,8 @@ body {
 }
 
 @keyframes toastExit {
-  from { transform: translateY(0); opacity: 1; }
-  to { transform: translateY(-0.75rem); opacity: 0; }
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
 }
 
 .toast-exit {

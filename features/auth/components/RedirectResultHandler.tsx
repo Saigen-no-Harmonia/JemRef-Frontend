@@ -8,6 +8,7 @@ import {
 } from 'firebase/auth'
 import { firebaseAuth } from '@/lib/firebase/client'
 import { loginAction, registerAction, withdrawAction } from '@/features/auth/actions'
+import { clearSession } from '../services/sessionSync'
 import {
   PendingAuthKind,
   clearPendingAuth,
@@ -104,10 +105,12 @@ export function RedirectResultHandler() {
             toast.error('退会に失敗しました。もう一度お試しください')
             return
           }
+          await clearSession().catch(() => false)
           await signOut(firebaseAuth).catch(() => {})
           finishProcessing()
           navigated = true
           navigate('/')
+          router.refresh()
           toast.success('退会が完了しました')
           return
         }
@@ -145,7 +148,7 @@ export function RedirectResultHandler() {
       }
     }
     run()
-  }, [finishProcessing, navigate, toast])
+  }, [finishProcessing, navigate, router, toast])
 
   if (!processingKind) return null
 

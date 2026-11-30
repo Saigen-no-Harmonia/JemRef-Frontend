@@ -54,10 +54,6 @@ export async function registerAction(IDToken: string): Promise<{ ok: true } | Re
   return { ok: true }
 }
 
-export async function logoutAction() {
-  await clearIDTokenCookie()
-}
-
 export async function withdrawAction(): Promise<{ ok: true } | WithdrawFailure> {
   try {
     await deleteUser()
@@ -66,6 +62,5 @@ export async function withdrawAction(): Promise<{ ok: true } | WithdrawFailure> 
     console.error('withdrawAction error', error)
     return { ok: false, reason: 'withdraw_failed' }
   }
-  await clearIDTokenCookie()
   return { ok: true }
 }

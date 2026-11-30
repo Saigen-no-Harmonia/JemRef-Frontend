@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { signOut } from 'firebase/auth'
 import { firebaseAuth } from '@/lib/firebase/client'
-import { logoutAction } from '@/features/auth/actions'
+import { clearSession } from '../services/sessionSync'
 import { useAuthUser } from '../hooks/useAuthUser'
 import { useToast } from '@/components/ui/Toast'
 
@@ -39,11 +39,13 @@ export function AccountMenu() {
   const handleLogout = async () => {
     setOpen(false)
     try {
-      await logoutAction()
+      await clearSession()
     } finally {
       try { await signOut(firebaseAuth) } catch {}
       toast.success('ログアウトしました')
       router.push('/')
+      // ヘッダーは root layout にありクライアント遷移では再描画されないので、Cookie 削除後の状態で描き直させる
+      router.refresh()
     }
   }
 
