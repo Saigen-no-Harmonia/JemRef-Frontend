@@ -15,7 +15,7 @@
 
   --color-body: #3d4b5f;
 
-  --font-sans: var(--font-inter), var(--font-noto-sans-jp), "Hiragino Sans",
+  --font-sans: var(--font-noto-sans-jp), "Hiragino Sans",
     "Hiragino Kaku Gothic ProN", sans-serif;
 }
 

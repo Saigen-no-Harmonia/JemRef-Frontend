@@ -10,15 +10,19 @@ type Props = {
 type DetailItem = {
   label: string
   value?: string
+  // 空でも「未入力」として表示し、書誌に何が足りないかを見せる
+  alwaysShow?: boolean
 }
 
 export function RecordDetailView({ record }: Props) {
   const { container, optionValues } = record
+  const isJournalArticle = record.type === 'journal_article'
 
   const bibliographyItems: DetailItem[] = [
-    { label: '著者等', value: formatContributors(record.contributors) },
-    { label: '出版社', value: record.publisher },
-    { label: '出版年月日', value: record.publicationDate },
+    { label: '著者等', value: formatContributors(record.contributors), alwaysShow: true },
+    // 雑誌論文は登録フォームに出版社の欄がない
+    { label: '出版社', value: record.publisher, alwaysShow: !isJournalArticle },
+    { label: '出版年月日', value: record.publicationDate, alwaysShow: true },
     { label: 'ページ範囲', value: record.pageRange },
     { label: '版', value: optionValues?.edition },
     { label: 'ISBN', value: optionValues?.isbn },
@@ -74,7 +78,7 @@ export function RecordDetailView({ record }: Props) {
       <div className="mt-10 space-y-8">
         <DetailListSection title="書誌情報" items={bibliographyItems} />
         <DetailListSection
-          title={record.type === 'journal_article' ? '掲載誌' : '収録書籍'}
+          title={isJournalArticle ? '掲載誌' : '収録書籍'}
           items={containerItems}
         />
         {record.memos && record.memos.length > 0 && <MemoSection memos={record.memos} />}
@@ -97,7 +101,7 @@ function DetailSection({ title, children }: { title: string; children: React.Rea
 }
 
 function DetailListSection({ title, items }: { title: string; items: DetailItem[] }) {
-  const visibleItems = items.filter((item) => item.value)
+  const visibleItems = items.filter((item) => item.value || item.alwaysShow)
   if (visibleItems.length === 0) return null
 
   return (
@@ -105,8 +109,12 @@ function DetailListSection({ title, items }: { title: string; items: DetailItem[
       <dl className="divide-y divide-slate-100">
         {visibleItems.map((item) => (
           <div key={item.label} className="px-6 py-3 sm:grid sm:grid-cols-[8rem_1fr] sm:gap-4">
-            <dt className="text-sm text-slate-500">{item.label}</dt>
-            <dd className="mt-0.5 text-sm text-slate-900 sm:mt-0">{item.value}</dd>
+            <dt className="text-sm text-body">{item.label}</dt>
+            {item.value ? (
+              <dd className="mt-0.5 text-sm text-slate-900 sm:mt-0">{item.value}</dd>
+            ) : (
+              <dd className="mt-0.5 text-sm text-slate-500 sm:mt-0">未入力</dd>
+            )}
           </div>
         ))}
       </dl>
@@ -118,9 +126,9 @@ function MemoSection({ memos }: { memos: MemoInfo[] }) {
   return (
     <DetailSection title="メモ">
       {memos.map((memo, index) => (
-        <div key={index} className="px-6 py-4">
-          {memo.label && <p className="text-sm font-medium text-slate-900">{memo.label}</p>}
-          <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{memo.content}</p>
+        <div key={index} className="space-y-1 px-6 py-4">
+          {memo.label && <p className="text-xs font-medium text-slate-500">{memo.label}</p>}
+          <p className="whitespace-pre-wrap text-sm text-body">{memo.content}</p>
         </div>
       ))}
     </DetailSection>
