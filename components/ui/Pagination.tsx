@@ -6,17 +6,23 @@ type Props = {
   currentPage: number
   totalPages: number
   basePath: string
+  query?: Record<string, string>
   // 1 画面に複数置くときは、読み上げで区別できるよう別々の名前にする
   label?: string
 }
 
 const PAGE_BUTTON_CLASS_NAME = 'inline-flex h-10 w-10 items-center justify-center rounded-lg'
-const INACTIVE_CLASS_NAME = 'border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-gray-50'
+const INACTIVE_CLASS_NAME = 'border border-slate-200 bg-white text-slate-700 hover:bg-gray-50'
 
-export function Pagination({ currentPage, totalPages, basePath, label = 'ページネーション' }: Props) {
+export function Pagination({ currentPage, totalPages, basePath, query, label = 'ページネーション' }: Props) {
   if (totalPages <= 1) return null
 
-  const hrefForPage = (page: number) => (page === 1 ? basePath : `${basePath}?page=${page}`)
+  const hrefForPage = (page: number) => {
+    const searchParams = new URLSearchParams(query)
+    if (page > 1) searchParams.set('page', String(page))
+    const queryString = searchParams.toString()
+    return queryString ? `${basePath}?${queryString}` : basePath
+  }
 
   return (
     <nav aria-label={label}>
@@ -78,7 +84,7 @@ function StepLink({ direction, href }: { direction: 'previous' | 'next'; href?: 
   }
 
   return (
-    <Link href={href} aria-label={label} className={`${PAGE_BUTTON_CLASS_NAME} ${INACTIVE_CLASS_NAME}`}>
+    <Link href={href} aria-label={label} className={`${PAGE_BUTTON_CLASS_NAME} ${INACTIVE_CLASS_NAME} transition-colors`}>
       {icon}
     </Link>
   )

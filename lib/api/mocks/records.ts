@@ -79,7 +79,6 @@ const records: RecordDetailWire[] = [
   ...generateSampleRecords(40),
 ]
 
-// ページングの確認用。番号から値を決めるので、再起動しても同じ内容になる
 function generateSampleRecords(length: number): RecordDetailWire[] {
   const types = ['authored_book', 'journal_article', 'contributed_book_article'] as const
   const readStatuses = ['unread', 'reading', 'partially_read', 'read'] as const
@@ -139,7 +138,7 @@ function toListItem(record: RecordDetailWire): RecordListItemWire {
 
 function filterAndSort(searchParams: URLSearchParams): RecordDetailWire[] {
   const title = searchParams.get('title')
-  const contributorName = searchParams.get('contributorName')
+  const contributorName = searchParams.get('contributerName')
   const publishYear = searchParams.get('publish_year')
 
   const filtered = records.filter((record) => {
