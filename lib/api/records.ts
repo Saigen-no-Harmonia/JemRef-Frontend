@@ -233,7 +233,7 @@ function toRecordRequestPayload(input: RecordInput) {
 
 function buildRecordsQuery(params: GetRecordsParams = {}): string {
   const query = new URLSearchParams()
-  if (params.contributorName !== undefined) query.set('contributerName', params.contributorName)
+  if (params.contributorName !== undefined) query.set('contributor_name', params.contributorName)
   if (params.limit !== undefined) query.set('limit', String(params.limit))
   if (params.offset !== undefined) query.set('offset', String(params.offset))
   if (params.publishYear !== undefined) query.set('publish_year', params.publishYear)

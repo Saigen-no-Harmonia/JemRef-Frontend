@@ -138,7 +138,7 @@ function toListItem(record: RecordDetailWire): RecordListItemWire {
 
 function filterAndSort(searchParams: URLSearchParams): RecordDetailWire[] {
   const title = searchParams.get('title')
-  const contributorName = searchParams.get('contributerName')
+  const contributorName = searchParams.get('contributor_name')
   const publishYear = searchParams.get('publish_year')
 
   const filtered = records.filter((record) => {

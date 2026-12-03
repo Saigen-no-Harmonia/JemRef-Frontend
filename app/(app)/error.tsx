@@ -1,19 +1,21 @@
 'use client'
 import { useEffect } from 'react'
-import { onAuthStateChanged } from 'firebase/auth'
+import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { useRouter } from 'next/navigation'
 import { firebaseAuth } from '@/lib/firebase/client'
-import { refreshSession } from '@/features/auth/services/sessionSync'
+import { clearSession, refreshSession } from '@/features/auth/services/sessionSync'
 import NProgress from 'nprogress'
 import { SESSION_EXPIRED } from '@/lib/api/errors'
 
+// 更新したばかりのトークンでも E0001 が返るなら更新では直らないので、繰り返さずにログアウトさせる
+const REFRESH_COOLDOWN_MILLISECONDS = 10_000
+let lastRefreshedAt = 0
+
 export default function AppError({
   error,
-  reset,
   unstable_retry,
 }: {
   error: Error & { digest?: string }
-  reset: () => void
   unstable_retry: () => void
 }) {
   const router = useRouter()
@@ -28,22 +30,31 @@ export default function AppError({
 
     NProgress.start()
 
+    // Cookie を残したまま / に行くと /records へ戻され、また E0001 になる
+    async function signOutAndLeave() {
+      await clearSession()
+      await signOut(firebaseAuth)
+      if (!cancelled) router.replace('/')
+    }
+
     let cancelled = false
     const unsubscribe = onAuthStateChanged(firebaseAuth, async (user) => {
       if (cancelled) return
       unsubscribe()
 
-      if (!user) {
-        router.replace('/')
+      if (!user || Date.now() - lastRefreshedAt < REFRESH_COOLDOWN_MILLISECONDS) {
+        await signOutAndLeave()
         return
       }
 
+      lastRefreshedAt = Date.now()
       const ok = await refreshSession()
       if (cancelled) return
       if (ok) {
-        reset()
+        // reset() は Server Component を再取得せず同じエラーを再 throw するので、retry で取り直す
+        unstable_retry()
       } else {
-        router.replace('/')
+        await signOutAndLeave()
       }
     })
 
@@ -52,7 +63,7 @@ export default function AppError({
       unsubscribe()
       NProgress.done()
     }
-  }, [error, reset, router])
+  }, [error, unstable_retry, router])
 
   if (isSessionExpired) return null
 

@@ -49,7 +49,7 @@ Backend の認証エラーはすべて **401**（403 は使わない）。`code`
 
 | code | 意味 | Frontend の挙動 |
 |---|---|---|
-| `E0001` | ヘッダ不備 / `VerifyIDToken()` 失敗など | `fetchAPI` が `SessionExpiredError` を throw → `(app)/error.tsx` が Firebase でトークンを更新して `reset()`。Firebase ユーザなし or 更新失敗なら `/` へ |
+| `E0001` | ヘッダ不備 / `VerifyIDToken()` 失敗など | `fetchAPI` が `SessionExpiredError` を throw → `(app)/error.tsx` が Firebase でトークンを更新して `unstable_retry()`（`reset()` は Server Component を再取得しないので使わない）。Firebase ユーザなし / 更新失敗 / 更新直後にも再発した場合は Cookie 削除 + `signOut` して `/` へ |
 | `E0007` | 退会済みユーザ | トークン更新では解消しないので `APIError` のまま呼び出し元に任せる |
 | `E0008` | 未登録ユーザ | 同上 |
 
