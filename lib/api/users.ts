@@ -72,8 +72,12 @@ export async function createUser(input: CreateUserInput) {
 }
 
 // 対象ユーザは Backend が ID トークンから特定し、Firebase ユーザも Admin SDK で削除する。
-export async function deleteUser() {
-  return requestAPI('/users', { method: 'DELETE' })
+// Admin SDK には requires-recent-login の確認がないため、再認証直後のトークンを送り Backend に auth_time を確認させる
+export async function deleteUser(reauthenticatedIDToken: string) {
+  return requestAPI('/users', {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${reauthenticatedIDToken}` },
+  })
 }
 
 export async function loginUser() {

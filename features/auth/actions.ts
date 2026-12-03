@@ -54,9 +54,9 @@ export async function registerAction(IDToken: string): Promise<{ ok: true } | Re
   return { ok: true }
 }
 
-export async function withdrawAction(): Promise<{ ok: true } | WithdrawFailure> {
+export async function withdrawAction(reauthenticatedIDToken: string): Promise<{ ok: true } | WithdrawFailure> {
   try {
-    await deleteUser()
+    await deleteUser(reauthenticatedIDToken)
   } catch (error) {
     unstable_rethrow(error)
     console.error('withdrawAction error', error)

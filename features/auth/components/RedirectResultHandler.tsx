@@ -97,7 +97,8 @@ export function RedirectResultHandler() {
       let navigated = false
       try {
         if (intent === PendingAuthKind.Withdraw) {
-          const result = await withdrawAction()
+          // Cookie のトークンは再認証前のものかもしれないので、再認証で得たトークンを明示的に渡す
+          const result = await withdrawAction(await redirectResult.user.getIdToken())
           if (!result.ok) {
             finishProcessing()
             console.error('withdrawAction failed')

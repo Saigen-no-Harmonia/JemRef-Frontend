@@ -70,6 +70,7 @@ Backend の認証エラーはすべて **401**（403 は使わない）。`code`
 - `<LogoutButton>` クリック → `clearSession()` で `DELETE /api/session`（Route Handler）を呼び、ID トークン Cookie を削除（`Set-Cookie: max-age=0`）
 - Server Action は使わない。Server Action で Cookie を変更すると Next が現在のページを Cookie なしで再描画し、認証付き API が 401 になる
 - 退会も同じ理由で、`withdrawAction`（`DELETE /users`）は Cookie に触れず、成功後に Client 側で `clearSession()` → `signOut(auth)` を呼ぶ
+- 退会は `reauthenticateWithRedirect` で再認証し、そこで得た ID トークンを `withdrawAction` に渡して `DELETE /users` の `Authorization` に使う（Cookie のトークンは使わない）。Backend は Admin SDK で削除するため `requires-recent-login` が効かず、代わりに `auth_time` で直近の再認証を確認する
 - 完了後、Client 側で `signOut(auth)` を呼び Firebase SDK の状態をクリア → `router.push('/')`
 - Firebase ID トークンは JWT のため Backend 側で個別失効できない。Cookie 削除 + `signOut` で実質ログアウトとする（既発行トークンは寿命1時間で自然失効）
 
@@ -78,6 +79,8 @@ Backend の認証エラーはすべて **401**（403 は使わない）。`code`
 - Firebase ID トークンは **1時間で失効**。Firebase SDK が裏で自動更新する
 - Client 側に `onIdTokenChanged` リスナーを置き、新トークンを `/api/session` に POST → Cookie を更新する
 - これによりタブを長時間開いていても Cookie は常に最新の ID トークンを保持する
+- `/api/session` は Route Handler なので Next の CSRF 対策が効かない。Origin と Host の一致・`application/json` を必須にしている
+- Cookie 名は `__Host-idToken`（`lib/auth/cookie.ts`）。削除時も `Secure`・`Path=/` を付けないとブラウザに無視される
 
 ---
 

@@ -24,7 +24,7 @@ export async function fetchAPI(path: string, init: RequestInit = {}): Promise<Re
   const headers = new Headers(init.headers)
   if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
   headers.set(API_KEY_HEADER, apiKey)
-  if (token) headers.set('Authorization', `Bearer ${token}`)
+  if (token && !headers.has('Authorization')) headers.set('Authorization', `Bearer ${token}`)
 
   const response = await fetch(`${baseURL.replace(/\/+$/, '')}${API_VERSION_PATH}${path}`, {
     ...init,
