@@ -66,3 +66,9 @@ proxy.ts      認証ガード（Cookie の有無だけを見る）
 
 - `main` への push → Production
 - `main` 向けの Pull Request → Preview（URL を PR にコメント）
+
+## ライセンス
+
+© 2026 Saigen-no-Harmonia. All rights reserved.
+
+本リポジトリのコード・画像・文章の複製、改変、再配布は許可していません。ただし `melta-ui/` は同梱の [LICENSE](./melta-ui/LICENSE)（MIT）に従います。
