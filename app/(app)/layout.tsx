@@ -1,4 +1,5 @@
 import { unstable_rethrow } from 'next/navigation'
+import { Markdown } from '@/components/ui/Markdown'
 import { ReagreementDialog } from '@/features/auth'
 import { getPolicy, PolicyTypeSchema } from '@/lib/api/policies'
 import { getUserAgreements } from '@/lib/api/users'
@@ -30,7 +31,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <main className="flex-1">
       <div className="mx-auto max-w-5xl px-6 py-8">
         {pendingPolicy
-          ? <ReagreementDialog key={pendingPolicy.policyType} policy={pendingPolicy} />
+          ? (
+            <ReagreementDialog key={pendingPolicy.policyType} policy={pendingPolicy}>
+              <Markdown>{pendingPolicy.content}</Markdown>
+            </ReagreementDialog>
+          )
           : children}
       </div>
     </main>

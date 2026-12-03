@@ -1,3 +1,4 @@
+import { Markdown } from '@/components/ui/Markdown'
 import { getPolicy } from '@/lib/api/policies'
 
 export const metadata = {
@@ -16,8 +17,8 @@ export default async function TermsPage() {
         発効日: {policy.effectiveDate}（バージョン {policy.latestVersion}）
       </p>
 
-      <div className="mt-10 whitespace-pre-wrap text-base leading-relaxed text-body">
-        {policy.content}
+      <div className="mt-10 text-base leading-relaxed text-body">
+        <Markdown>{policy.content}</Markdown>
       </div>
     </main>
   )

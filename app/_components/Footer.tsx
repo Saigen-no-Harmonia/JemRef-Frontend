@@ -12,6 +12,14 @@ export function Footer() {
           <Link href="/terms" className="transition-colors hover:text-slate-700">
             利用規約
           </Link>
+          <a
+            href="https://forms.gle/BtoRZof9TmFZrRry8"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-slate-700"
+          >
+            お問い合わせ
+          </a>
         </nav>
       </div>
     </footer>

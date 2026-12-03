@@ -1,4 +1,5 @@
 import Image from "next/image"
+import Link from "next/link"
 import { redirect } from 'next/navigation'
 import { getIDToken } from "@/lib/auth/session"
 import { GoogleLoginButton } from "@/features/auth/components/GoogleLoginButton"
@@ -24,7 +25,14 @@ export default async function Home() {
               メモ帳・Excel・Notion より速く、
               研究のための書誌情報を整理・検索・共有できます。
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800">
+              本サービスはベータ版です。ご利用前に必ず
+              <Link href="/terms" className="font-medium underline underline-offset-2 hover:text-amber-900">
+                利用規約
+              </Link>
+              をお読みください。
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <GoogleLoginButton className="inline-flex h-10 items-center justify-center rounded-lg bg-primary-500 px-4 text-base font-medium text-white transition-colors hover:bg-primary-700 cursor-pointer">
                 Googleで始める
               </GoogleLoginButton>

@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui/Toast'
 import { agreeToPoliciesAction } from '@/features/auth/actions'
@@ -7,9 +7,10 @@ import type { Policy } from '@/types/policies'
 
 type Props = {
   policy: Policy
+  children: ReactNode
 }
 
-export function ReagreementDialog({ policy }: Props) {
+export function ReagreementDialog({ policy, children }: Props) {
   const titleId = useId()
   const router = useRouter()
   const toast = useToast()
@@ -55,9 +56,9 @@ export function ReagreementDialog({ policy }: Props) {
         <div
           tabIndex={0}
           aria-label={`${policy.label}本文`}
-          className="mt-4 max-h-[60vh] min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-gray-50 p-4 text-sm leading-relaxed text-body focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+          className="mt-4 max-h-[60vh] min-h-0 flex-1 overflow-y-auto rounded-lg border border-slate-200 bg-gray-50 p-4 text-sm leading-relaxed text-body focus:outline-none focus:ring-2 focus:ring-primary-500/30"
         >
-          {policy.content}
+          {children}
         </div>
 
         <div className="mt-6 flex justify-end">
