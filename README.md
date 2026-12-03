@@ -1,43 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# JemRef Frontend
 
-## Getting Started
+和文文献に特化した文献管理サービス **JemRef** のフロントエンドです（ベータ版）。
 
-First, run the development server:
+書誌情報を登録・検索・整理し、日本の人文系で一般的な出典表記（`著者『書名』出版社、2022年。` など）で表示します。
+
+## 技術スタック
+
+| 分類 | 使用技術 |
+|---|---|
+| フレームワーク | Next.js 16（App Router / Server Components / Server Actions） |
+| UI | React 19, Tailwind CSS 4, [melta-ui](./melta-ui) |
+| 認証 | Firebase Authentication（Google ログインのみ） |
+| バリデーション | Zod |
+| デプロイ | Vercel（GitHub Actions 経由） |
+
+データは別リポジトリの Backend API（デプロイ済み）から取得します。
+
+## セットアップ
+
+### 必要環境
+
+- Node.js 24 系
+
+### 手順
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+開発サーバは `--experimental-https` 付きで起動するので、<https://localhost:3000> を開いてください。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## スクリプト
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| コマンド | 内容 |
+|---|---|
+| `npm run dev` | 開発サーバ（HTTPS） |
+| `npm run build` | 本番ビルド |
+| `npm run start` | ビルド済みアプリの起動 |
+| `npm run lint` | ESLint |
 
-## Learn More
+## ディレクトリ構成
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/          ルーティングのみ。(app)/ 以下が認証必須ページ
+features/     機能単位のモジュール（auth / records / maintenance）。外からは index.ts 経由で参照
+lib/          外部依存・インフラ層（API クライアント、Firebase、セッション Cookie）
+components/   アプリ全体で使う UI 部品
+types/        API のスキーマと型
+proxy.ts      認証ガード（Cookie の有無だけを見る）
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 認証の仕組み（概要）
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. クライアントで Firebase の Google ログイン（`signInWithRedirect`）を行い ID トークンを取得
+2. ID トークンはサーバ側で httpOnly Cookie（`__Host-idToken`）に保存し、クライアント JS からは触れない
+3. Server Component / Server Action が Cookie を読み、`Authorization: Bearer` で Backend に転送
+4. `onIdTokenChanged` で更新されたトークンを `/api/session` に送り、Cookie を常に最新に保つ
 
-## Deploy on Vercel
+設計方針・認証フローの詳細・コーディング規約は [CLAUDE.md](./CLAUDE.md) にまとめています。
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## デプロイ
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`.github/workflows/deploy.yml` で Vercel にデプロイします。
 
-## Environment
-
-- Node.js v24.13.1
-- Next.js v16.2.4
-- React v19.2.3
-- melta-ui v1.1.0
+- `main` への push → Production
+- `main` 向けの Pull Request → Preview（URL を PR にコメント）
